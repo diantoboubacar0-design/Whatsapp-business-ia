@@ -119,6 +119,13 @@
         <div class="panel"><div class="panel-head"><h2>Créer un groupe</h2><span class="muted" id="groupCount">0</span></div>
           <form id="groupForm" class="toolbar"><input id="groupName" placeholder="Nom du groupe" required maxlength="100"><input id="groupDescription" placeholder="Description (facultative)"><button class="button button-primary" type="submit">Créer le groupe</button></form>
         </div>
+        <div class="panel"><h2 style="margin-bottom:16px">Ajouter un contact à un groupe</h2>
+          <form id="groupMemberForm" class="toolbar">
+            <select id="groupMemberGroup" required aria-label="Groupe"></select>
+            <select id="groupMemberContact" required aria-label="Contact"></select>
+            <button id="groupMemberSubmit" class="button button-primary" type="submit">Ajouter au groupe</button>
+          </form>
+        </div>
         <div class="panel"><h2>Vos groupes</h2><div id="groupList"></div><div id="groupsEmpty" class="empty">Aucun groupe créé.</div></div>
       </section>
 
