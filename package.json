@@ -1,0 +1,12 @@
+{
+  "name": "whatsapp-diffusion-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dashboard de préparation de campagnes WhatsApp Business",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
