@@ -64,7 +64,6 @@ function render() {
   $("metricCampaigns").textContent = String(state.campaigns.length);
   $("metricSent").textContent = "0";
   $("contactCount").textContent = String(state.contacts.length);
-  $("eligibleCount").textContent = String(allowed);
   renderContacts();
   renderGroups();
   renderCampaigns();
@@ -178,11 +177,9 @@ $("contactForm").addEventListener("submit", async event => {
   const consent = $("contactConsent").checked;
   try {
     const payload = { user_id: state.user.id, display_name: $("contactName").value.trim(), phone_e164: phone, consent_status: consent, consent_at: consent ? new Date().toISOString() : null, consent_source: consent ? "manual_attestation" : null };
-    const { data, error } = await supabase.from("contacts").insert(payload).select("id").single();
+    const { error } = await supabase.from("contacts").insert(payload);
     if (error) throw error;
-    if (consent) {
-    }
-    event.target.reset(); await loadData(); notify("Contact enregistré en ligne.");
+        event.target.reset(); await loadData(); notify("Contact enregistré en ligne.");
   } catch (error) { notify(error.message || "Impossible d'ajouter le contact.", true); }
   finally { setBusy(button, false); }
 });
