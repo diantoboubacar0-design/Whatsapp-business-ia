@@ -3,28 +3,34 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
+const config = await readFile(new URL("../src/supabase.js", import.meta.url), "utf8");
 
-test("dashboard includes the core French sections", () => {
-  for (const label of ["Vue d'ensemble", "Contacts", "Campagnes", "Configuration"]) {
-    assert.ok(html.includes(label), `Missing section: ${label}`);
+test("dashboard exposes authentication and all core sections", () => {
+  for (const label of ["Connexion à votre espace", "Contacts", "Groupes", "Campagnes", "Configuration"]) {
+    assert.ok(html.includes(label), `Missing UI section: ${label}`);
   }
+  assert.match(app, /signInWithPassword/);
+  assert.match(app, /signUp/);
+  assert.match(app, /signOut/);
 });
 
-test("contact workflow supports CSV and consent", () => {
-  assert.match(html, /type="file"[^>]*accept="\.csv,text\/csv"/);
-  assert.match(html, /Consentement confirmé/);
-  assert.match(html, /contacts\.some\(c=>c\.phone===phone\)/);
+test("contacts are stored remotely and require international phone format", () => {
+  assert.match(app, /from\("contacts"\)/);
+  assert.match(app, /\^\\\+\[1-9\]\[0-9\]\{7,14\}\$/);
+  assert.match(app, /consent_events/);
+  assert.match(app, /suppressions/);
 });
 
-test("campaigns are drafts and do not send messages", () => {
-  assert.match(html, /Aucun message ne sera envoyé/);
-  assert.match(html, /Brouillon/);
-  assert.doesNotMatch(html, /graph\.facebook\.com/);
-  assert.doesNotMatch(html, /fetch\s*\(/);
-  assert.doesNotMatch(html, /XMLHttpRequest/);
+test("campaigns are persisted as drafts and no send operation is exposed", () => {
+  assert.match(app, /status: "draft"/);
+  assert.match(html, /Aucun bouton d'envoi n'est disponible/);
+  assert.doesNotMatch(html + app, /graph\.facebook\.com|messages\s*:\s*\[/i);
+  assert.doesNotMatch(html + app, /envoyer maintenant|lancer la diffusion/i);
 });
 
-test("prototype does not contain a hard-coded Meta access token", () => {
-  assert.doesNotMatch(html, /EAA[A-Za-z0-9]{20,}/);
-  assert.doesNotMatch(html, /META_ACCESS_TOKEN\s*=\s*["'][^"']+["']/);
+test("only the publishable Supabase key is configured in the browser", () => {
+  assert.match(config, /sb_publishable_/);
+  assert.doesNotMatch(config, /service_role|sb_secret_/i);
+  assert.doesNotMatch(config, /META_ACCESS_TOKEN|EAA[A-Za-z0-9]{20,}/);
 });
