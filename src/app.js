@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { user: null, contacts: [], groups: [], campaigns: [], suppressions: [], recipientCounts: {} };
+const state = { user: null, contacts: [], groups: [], campaigns: [], suppressions: [], recipientCounts: {}, groupMembers: [] };
 
 function notify(message, isError = false) {
   const toast = $("toast");
@@ -41,18 +41,20 @@ function setAuthenticated(session) {
   }
 }
 async function loadData() {
-  const [contacts, groups, campaigns, suppressions, recipients] = await Promise.all([
+  const [contacts, groups, campaigns, suppressions, recipients, groupMembers] = await Promise.all([
     supabase.from("contacts").select("id,display_name,phone_e164,consent_status,consent_at,created_at").order("created_at", { ascending: false }),
     supabase.from("contact_groups").select("id,name,description,created_at").order("created_at", { ascending: false }),
     supabase.from("campaigns").select("id,name,message_body,status,created_at").order("created_at", { ascending: false }),
     supabase.from("suppressions").select("phone_e164,reason,created_at"),
     supabase.from("campaign_recipients").select("campaign_id"),
+    supabase.from("group_members").select("group_id,contact_id"),
   ]);
-  for (const result of [contacts, groups, campaigns, suppressions, recipients]) if (result.error) throw result.error;
+  for (const result of [contacts, groups, campaigns, suppressions, recipients, groupMembers]) if (result.error) throw result.error;
   state.contacts = contacts.data || [];
   state.groups = groups.data || [];
   state.campaigns = campaigns.data || [];
   state.suppressions = suppressions.data || [];
+  state.groupMembers = groupMembers.data || [];
   state.recipientCounts = {};
   for (const recipient of recipients.data || []) state.recipientCounts[recipient.campaign_id] = (state.recipientCounts[recipient.campaign_id] || 0) + 1;
   render();
@@ -92,12 +94,22 @@ function renderContacts() {
 function renderGroups() {
   const list = $("groupList"); list.replaceChildren();
   $("groupCount").textContent = String(state.groups.length);
+  const groupSelect = $("groupMemberGroup"); groupSelect.replaceChildren();
+  const contactSelect = $("groupMemberContact"); contactSelect.replaceChildren();
+  for (const group of state.groups) {
+    const option = document.createElement("option"); option.value = group.id; option.textContent = group.name; groupSelect.append(option);
+  }
+  for (const contact of state.contacts) {
+    const option = document.createElement("option"); option.value = contact.id; option.textContent = (contact.display_name || "Sans nom") + " — " + contact.phone_e164; contactSelect.append(option);
+  }
+  $("groupMemberSubmit").disabled = !state.groups.length || !state.contacts.length;
   if (!state.groups.length) { $("groupsEmpty").hidden = false; return; }
   $("groupsEmpty").hidden = true;
   for (const group of state.groups) {
     const item = document.createElement("article"); item.className = "list-item";
     const name = document.createElement("strong"); name.textContent = group.name;
-    const description = document.createElement("p"); description.textContent = group.description || "Aucune description";
+    const memberCount = state.groupMembers.filter(member => member.group_id === group.id).length;
+    const description = document.createElement("p"); description.textContent = (group.description || "Aucune description") + " · " + memberCount + " contact(s)";
     item.append(name, description); list.append(item);
   }
 }
@@ -226,6 +238,20 @@ $("groupForm").addEventListener("submit", async event => {
     const { error } = await supabase.from("contact_groups").insert({ user_id: state.user.id, name: $("groupName").value.trim(), description: $("groupDescription").value.trim() || null });
     if (error) throw error; event.target.reset(); await loadData(); notify("Groupe créé.");
   } catch (error) { notify(error.message || "Impossible de créer le groupe.", true); }
+  finally { setBusy(button, false); }
+});
+$("groupMemberForm").addEventListener("submit", async event => {
+  event.preventDefault(); const button = event.submitter; setBusy(button, true);
+  try {
+    const { error } = await supabase.from("group_members").insert({
+      user_id: state.user.id,
+      group_id: $("groupMemberGroup").value,
+      contact_id: $("groupMemberContact").value
+    });
+    if (error && error.code === "23505") throw new Error("Ce contact est déjà dans ce groupe.");
+    if (error) throw error;
+    await loadData(); notify("Contact ajouté au groupe.");
+  } catch (error) { notify(error.message || "Impossible d'ajouter ce contact.", true); }
   finally { setBusy(button, false); }
 });
 $("campaignForm").addEventListener("submit", async event => {
