@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { user: null, contacts: [], groups: [], campaigns: [], suppressions: [] };
+const state = { user: null, contacts: [], groups: [], campaigns: [], suppressions: [], recipientCounts: {} };
 
 function notify(message, isError = false) {
   const toast = $("toast");
@@ -46,12 +46,15 @@ async function loadData() {
     supabase.from("contact_groups").select("id,name,description,created_at").order("created_at", { ascending: false }),
     supabase.from("campaigns").select("id,name,message_body,status,created_at").order("created_at", { ascending: false }),
     supabase.from("suppressions").select("phone_e164,reason,created_at"),
+    supabase.from("campaign_recipients").select("campaign_id"),
   ]);
-  for (const result of [contacts, groups, campaigns, suppressions]) if (result.error) throw result.error;
+  for (const result of [contacts, groups, campaigns, suppressions, recipients]) if (result.error) throw result.error;
   state.contacts = contacts.data || [];
   state.groups = groups.data || [];
   state.campaigns = campaigns.data || [];
   state.suppressions = suppressions.data || [];
+  state.recipientCounts = {};
+  for (const recipient of recipients.data || []) state.recipientCounts[recipient.campaign_id] = (state.recipientCounts[recipient.campaign_id] || 0) + 1;
   render();
 }
 function render() {
@@ -65,6 +68,7 @@ function render() {
   renderContacts();
   renderGroups();
   renderCampaigns();
+  renderRecipientChoices();
 }
 function renderContacts() {
   const body = $("contactsBody"); body.replaceChildren();
@@ -98,6 +102,18 @@ function renderGroups() {
     item.append(name, description); list.append(item);
   }
 }
+function renderRecipientChoices() {
+  const container = $("recipientChoices"); container.replaceChildren();
+  const eligible = state.contacts.filter(contact => contact.consent_status && !state.suppressions.some(s => s.phone_e164 === contact.phone_e164));
+  $("recipientEligibleCount").textContent = String(eligible.length);
+  if (!eligible.length) { container.textContent = "Aucun contact avec consentement confirmé."; return; }
+  for (const contact of eligible) {
+    const label = document.createElement("label"); label.className = "recipient-option";
+    const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.name = "campaignRecipient"; checkbox.value = contact.id;
+    const text = document.createElement("span"); text.textContent = (contact.display_name || "Sans nom") + " — " + contact.phone_e164;
+    label.append(checkbox, text); container.append(label);
+  }
+}
 function renderCampaigns() {
   const list = $("campaignList"); list.replaceChildren();
   $("campaignCount").textContent = String(state.campaigns.length);
@@ -109,20 +125,17 @@ function renderCampaigns() {
     const name = document.createElement("strong"); name.textContent = campaign.name;
     const status = document.createElement("span"); status.className = "tag"; status.textContent = "Brouillon";
     const body = document.createElement("p"); body.textContent = campaign.message_body || "Modèle Meta à sélectionner plus tard.";
-    header.append(name, status); item.append(header, body); list.append(item);
+    const count = document.createElement("p"); count.textContent = (state.recipientCounts[campaign.id] || 0) + " destinataire(s) sélectionné(s)";
+    header.append(name, status); item.append(header, body, count); list.append(item);
   }
   $("recentCampaigns").textContent = state.campaigns.slice(0, 3).map(c => c.name + " — Brouillon").join(" · ");
 }
 async function optOutContact(contact) {
   if (!window.confirm("Désinscrire " + contact.phone_e164 + " ? Ce numéro sera exclu des prochaines campagnes.")) return;
-  const now = new Date().toISOString();
-  const [update, suppression, audit] = await Promise.all([
-    supabase.from("contacts").update({ consent_status: false }).eq("id", contact.id),
-    supabase.from("suppressions").upsert({ user_id: state.user.id, phone_e164: contact.phone_e164, reason: "opt_out" }, { onConflict: "user_id,phone_e164" }),
-    supabase.from("consent_events").insert({ user_id: state.user.id, contact_id: contact.id, event_type: "revoked", source: "dashboard_opt_out", occurred_at: now }),
-  ]);
-  const error = update.error || suppression.error || audit.error;
-  if (error) { notify(error.message, true); return; }
+  const update = await supabase.from("contacts").update({ consent_status: false, consent_source: "dashboard_opt_out" }).eq("id", contact.id);
+  if (update.error) { notify(update.error.message, true); return; }
+  const suppression = await supabase.from("suppressions").insert({ user_id: state.user.id, phone_e164: contact.phone_e164, reason: "opt_out" });
+  if (suppression.error && suppression.error.code !== "23505") { notify(suppression.error.message, true); return; }
   await loadData(); notify("Désinscription enregistrée.");
 }
 async function handleAuth(event) {
@@ -168,8 +181,6 @@ $("contactForm").addEventListener("submit", async event => {
     const { data, error } = await supabase.from("contacts").insert(payload).select("id").single();
     if (error) throw error;
     if (consent) {
-      const audit = await supabase.from("consent_events").insert({ user_id: state.user.id, contact_id: data.id, event_type: "granted", source: "manual_attestation" });
-      if (audit.error) throw audit.error;
     }
     event.target.reset(); await loadData(); notify("Contact enregistré en ligne.");
   } catch (error) { notify(error.message || "Impossible d'ajouter le contact.", true); }
@@ -194,7 +205,6 @@ $("csvFile").addEventListener("change", async event => {
       const consent = consentIndex >= 0 && ["oui","yes","true","1"].includes((row[consentIndex] || "").toLowerCase());
       const { data, error } = await supabase.from("contacts").insert({ user_id: state.user.id, display_name: nameIndex >= 0 ? row[nameIndex] || "Contact" : "Contact", phone_e164: phone, consent_status: consent, consent_at: consent ? new Date().toISOString() : null, consent_source: consent ? "csv_attestation" : null }).select("id").single();
       if (error) { if (error.code === "23505") continue; throw error; }
-      if (consent) await supabase.from("consent_events").insert({ user_id: state.user.id, contact_id: data.id, event_type: "granted", source: "csv_attestation" });
       added++;
     }
     await loadData(); notify(added + " contact(s) importé(s)."); 
@@ -224,8 +234,28 @@ $("groupForm").addEventListener("submit", async event => {
 $("campaignForm").addEventListener("submit", async event => {
   event.preventDefault(); const button = event.submitter; setBusy(button, true);
   try {
-    const { error } = await supabase.from("campaigns").insert({ user_id: state.user.id, name: $("campaignName").value.trim(), message_body: $("campaignMessage").value.trim(), status: "draft" });
-    if (error) throw error; event.target.reset(); $("messagePreview").textContent = "Votre message apparaîtra ici."; await loadData(); notify("Brouillon enregistré en ligne. Aucun message envoyé.");
+    const selected = [...document.querySelectorAll('input[name="campaignRecipient"]:checked')].map(input => input.value);
+    if (!selected.length) throw new Error("Sélectionnez au moins un contact avec consentement confirmé.");
+    const { data: campaign, error } = await supabase.from("campaigns").insert({
+      user_id: state.user.id,
+      name: $("campaignName").value.trim(),
+      message_body: $("campaignMessage").value.trim(),
+      status: "draft"
+    }).select("id").single();
+    if (error) throw error;
+    const rows = selected.map(contactId => ({
+      user_id: state.user.id,
+      campaign_id: campaign.id,
+      contact_id: contactId,
+      idempotency_key: campaign.id + ":" + contactId
+    }));
+    const recipients = await supabase.from("campaign_recipients").insert(rows);
+    if (recipients.error) {
+      await supabase.from("campaigns").delete().eq("id", campaign.id);
+      throw recipients.error;
+    }
+    event.target.reset(); $("messagePreview").textContent = "Votre message apparaîtra ici.";
+    await loadData(); notify("Brouillon enregistré avec " + selected.length + " destinataire(s). Aucun message envoyé.");
   } catch (error) { notify(error.message || "Impossible d'enregistrer la campagne.", true); }
   finally { setBusy(button, false); }
 });
