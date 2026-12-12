@@ -1,8 +1,8 @@
 {
   "name": "whatsapp-diffusion-ai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Dashboard de préparation de campagnes WhatsApp Business",
+  "description": "Dashboard privé de gestion des contacts et campagnes WhatsApp Business",
   "scripts": {
     "test": "node --test"
   },
