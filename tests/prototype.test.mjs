@@ -20,6 +20,9 @@ test("contacts are stored remotely and require international phone format", () =
   assert.match(app, /\^\\\+\[1-9\]\[0-9\]\{7,14\}\$/);
   assert.match(app, /consent_events/);
   assert.match(app, /suppressions/);
+  assert.match(app, /campaign_recipients/);
+  assert.match(app, /campaignRecipient/);
+  assert.match(app, /recipientEligibleCount/);
 });
 
 test("campaigns are persisted as drafts and no send operation is exposed", () => {
