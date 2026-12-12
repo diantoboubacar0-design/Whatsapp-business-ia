@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 const config = await readFile(new URL("../src/supabase.js", import.meta.url), "utf8");
+const consentMigration = await readFile(new URL("../supabase/migrations/20261212213732_consent_audit_and_eligible_campaign_recipients.sql", import.meta.url), "utf8");
 
 test("dashboard exposes authentication and all core sections", () => {
   for (const label of ["Connexion à votre espace", "Contacts", "Groupes", "Campagnes", "Configuration"]) {
@@ -18,11 +19,11 @@ test("dashboard exposes authentication and all core sections", () => {
 test("contacts are stored remotely and require international phone format", () => {
   assert.match(app, /from\("contacts"\)/);
   assert.match(app, /\^\\\+\[1-9\]\[0-9\]\{7,14\}\$/);
-  assert.match(app, /consent_events/);
   assert.match(app, /suppressions/);
   assert.match(app, /campaign_recipients/);
   assert.match(app, /campaignRecipient/);
   assert.match(app, /recipientEligibleCount/);
+  assert.match(consentMigration, /audit_contact_consent_changes/);
 });
 
 test("campaigns are persisted as drafts and no send operation is exposed", () => {
