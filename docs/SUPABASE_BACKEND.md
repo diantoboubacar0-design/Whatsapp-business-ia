@@ -15,7 +15,7 @@ Tables créées : profiles, contacts, contact_groups, group_members, consent_eve
 
 Toutes les tables publiques ont RLS activé. Les politiques filtrent par utilisateur connecté. Les tables d'audit et de suivi sont en lecture seule pour le navigateur, sauf ajout d'événements de consentement et de suppressions. Les numéros sont validés en format E.164 et uniques par propriétaire.
 
-Un profil est créé automatiquement après inscription. Les campagnes restent des brouillons; aucune file d'envoi ni aucun endpoint Meta n'est activé.
+Un profil est créé automatiquement après inscription. Les changements de consentement sont inscrits automatiquement dans le journal d'audit. La sélection de destinataires d'un brouillon est limitée aux contacts du compte qui ont un consentement actif et ne figurent pas dans la liste d'exclusion. Les campagnes restent des brouillons; aucune file d'envoi ni aucun endpoint Meta n'est activé.
 
 ## Configuration navigateur
 Le client utilise uniquement l'URL du projet et une clé publishable Supabase. Cette clé est conçue pour être publique; la sécurité repose sur Auth, les grants et RLS. Ne jamais exposer une clé secret/service_role.
