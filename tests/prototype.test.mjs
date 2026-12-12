@@ -23,6 +23,9 @@ test("contacts are stored remotely and require international phone format", () =
   assert.match(app, /campaign_recipients/);
   assert.match(app, /campaignRecipient/);
   assert.match(app, /recipientEligibleCount/);
+  assert.match(app, /from\("group_members"\)/);
+  assert.match(app, /groupMemberForm/);
+  assert.match(html, /id="groupMemberForm"/);
   assert.match(consentMigration, /audit_contact_consent_changes/);
 });
 
