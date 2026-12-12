@@ -41,7 +41,7 @@ function setAuthenticated(session) {
   }
 }
 async function loadData() {
-  const [contacts, groups, campaigns, suppressions] = await Promise.all([
+  const [contacts, groups, campaigns, suppressions, recipients] = await Promise.all([
     supabase.from("contacts").select("id,display_name,phone_e164,consent_status,consent_at,created_at").order("created_at", { ascending: false }),
     supabase.from("contact_groups").select("id,name,description,created_at").order("created_at", { ascending: false }),
     supabase.from("campaigns").select("id,name,message_body,status,created_at").order("created_at", { ascending: false }),
