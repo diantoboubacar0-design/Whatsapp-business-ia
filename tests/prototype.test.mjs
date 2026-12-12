@@ -6,6 +6,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 const config = await readFile(new URL("../src/supabase.js", import.meta.url), "utf8");
 const consentMigration = await readFile(new URL("../supabase/migrations/20261212213732_consent_audit_and_eligible_campaign_recipients.sql", import.meta.url), "utf8");
+const indexMigration = await readFile(new URL("../supabase/migrations/20261212214052_index_message_event_recipient_owner.sql", import.meta.url), "utf8");
 
 test("dashboard exposes authentication and all core sections", () => {
   for (const label of ["Connexion à votre espace", "Contacts", "Groupes", "Campagnes", "Configuration"]) {
@@ -27,6 +28,7 @@ test("contacts are stored remotely and require international phone format", () =
   assert.match(app, /groupMemberForm/);
   assert.match(html, /id="groupMemberForm"/);
   assert.match(consentMigration, /audit_contact_consent_changes/);
+  assert.match(indexMigration, /message_events_recipient_user_idx/);
 });
 
 test("campaigns are persisted as drafts and no send operation is exposed", () => {
