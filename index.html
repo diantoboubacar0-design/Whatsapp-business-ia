@@ -36,7 +36,7 @@
     .field label{font-size:12px;font-weight:700;color:#536176}textarea{width:100%;min-height:125px;resize:vertical}
     .notice{background:#fff8e9;border:1px solid #f4e1b8;color:#80530c;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.55;margin-bottom:16px}
     .empty{padding:26px;text-align:center;color:#8490a3;font-size:13px}.list-item{padding:13px 0;border-bottom:1px solid #edf0f4}
-    .list-item:last-child{border:0}.list-item p{margin:7px 0 0;color:#778398;font-size:13px;white-space:pre-wrap}
+    .list-item:last-child{border:0}.list-item p{margin:7px 0 0;color:#778398;font-size:13px;white-space:pre-wrap}.recipient-options{display:grid;gap:8px;max-height:190px;overflow:auto;border:1px solid #e8ecf2;border-radius:10px;padding:10px}.recipient-option{display:flex;align-items:center;gap:8px;font-size:13px;color:#344258}.recipient-option input{min-width:auto}
     .list-item-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
     .auth-screen{min-height:100vh;display:grid;place-items:center;padding:22px}
     .auth-card{width:min(100%,440px);background:white;border:1px solid #e8ecf2;border-radius:18px;padding:28px;box-shadow:0 12px 45px #18263b12}
@@ -129,7 +129,7 @@
             <form id="campaignForm">
               <div class="field"><label for="campaignName">Nom de la campagne</label><input id="campaignName" required maxlength="160" placeholder="Ex. Offre spéciale"></div>
               <div class="field"><label for="campaignMessage">Message à prévisualiser</label><textarea id="campaignMessage" required placeholder="Écrivez votre message…"></textarea></div>
-              <div class="muted"><span id="eligibleCount">0</span> contact(s) avec consentement actuellement éligible(s).</div>
+              <div class="field"><label>Choisir les destinataires</label><div id="recipientChoices" class="recipient-options"></div><div class="muted"><span id="recipientEligibleCount">0</span> contact(s) disponibles avec consentement.</div></div>
               <button class="button button-primary" type="submit" style="margin-top:14px">Enregistrer le brouillon</button>
             </form>
           </div>
