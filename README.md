@@ -7,7 +7,7 @@ Tableau de bord web indépendant pour gérer des contacts ayant donné leur acco
 - Stockage en ligne privé des contacts et campagnes avec Supabase.
 - Ajout manuel, import CSV, export CSV et recherche des contacts.
 - Enregistrement des consentements et désinscription avec liste d'exclusion.
-- Création de groupes.
+- Création de groupes et ajout de contacts aux groupes.
 - Création de campagnes en brouillon et aperçu du message.
 - Interface responsive en français.
 
