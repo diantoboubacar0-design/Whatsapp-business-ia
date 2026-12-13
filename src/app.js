@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { user: null, contacts: [], groups: [], campaigns: [], suppressions: [], recipientCounts: {}, groupMembers: [] };
+const state = { user: null, contacts: [], groups: [], campaigns: [], suppressions: [], recipientCounts: {}, groupMembers: [], aiMessages: [] };
 
 function notify(message, isError = false) {
   const toast = $("toast");
@@ -29,7 +29,7 @@ function addCell(row, value) { const cell = document.createElement("td"); cell.t
 function showView(view) {
   document.querySelectorAll("[data-view-panel]").forEach(panel => panel.hidden = panel.dataset.viewPanel !== view);
   document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-  $("pageTitle").textContent = ({ overview: "Vue d'ensemble", contacts: "Contacts", groups: "Groupes", campaigns: "Campagnes", settings: "Configuration" })[view];
+  $("pageTitle").textContent = ({ overview: "Vue d'ensemble", contacts: "Contacts", groups: "Groupes", campaigns: "Campagnes", assistant: "Assistant IA", settings: "Configuration" })[view];
 }
 function setAuthenticated(session) {
   state.user = session?.user ?? null;
@@ -283,6 +283,63 @@ $("campaignForm").addEventListener("submit", async event => {
   finally { setBusy(button, false); }
 });
 $("campaignMessage").addEventListener("input", () => { $("messagePreview").textContent = $("campaignMessage").value || "Votre message apparaîtra ici."; });
+
+function renderAiMessages() {
+  const container = $("aiMessages");
+  container.replaceChildren();
+  if (!state.aiMessages.length) {
+    const intro = document.createElement("p");
+    intro.className = "muted";
+    intro.textContent = "Bonjour ! Je peux rédiger, corriger et adapter tes messages WhatsApp. Je ne lance aucun envoi.";
+    container.append(intro);
+    return;
+  }
+  for (const message of state.aiMessages) {
+    const bubble = document.createElement("div");
+    bubble.className = "ai-bubble " + message.role;
+    bubble.textContent = message.content;
+    container.append(bubble);
+  }
+  container.scrollTop = container.scrollHeight;
+}
+$("aiForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("aiSend");
+  const input = $("aiPrompt");
+  const prompt = input.value.trim();
+  if (!prompt) return;
+  if (prompt.length > 4000) { notify("Le message est trop long (4 000 caractères maximum).", true); return; }
+  state.aiMessages.push({ role: "user", content: prompt });
+  input.value = "";
+  renderAiMessages();
+  setBusy(button, true, "Réflexion…");
+  try {
+    const { data, error } = await supabase.functions.invoke("ai-assistant", {
+      body: { messages: state.aiMessages.slice(-10) }
+    });
+    if (error) {
+      const detail = data?.error || error.message || "Assistant IA indisponible.";
+      throw new Error(detail);
+    }
+    if (!data?.answer) throw new Error(data?.error || "Aucune réponse reçue.");
+    state.aiMessages.push({ role: "assistant", content: data.answer });
+    state.aiMessages = state.aiMessages.slice(-10);
+    renderAiMessages();
+  } catch (error) {
+    state.aiMessages.pop();
+    input.value = prompt;
+    renderAiMessages();
+    notify(error.message || "Impossible de contacter l'assistant IA.", true);
+  } finally {
+    setBusy(button, false);
+    input.focus();
+  }
+});
+$("aiClear").addEventListener("click", () => {
+  state.aiMessages = [];
+  renderAiMessages();
+});
+
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showView(button.dataset.go)));
 
