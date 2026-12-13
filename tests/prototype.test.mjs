@@ -7,9 +7,10 @@ const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 const config = await readFile(new URL("../src/supabase.js", import.meta.url), "utf8");
 const consentMigration = await readFile(new URL("../supabase/migrations/20261212213732_consent_audit_and_eligible_campaign_recipients.sql", import.meta.url), "utf8");
 const indexMigration = await readFile(new URL("../supabase/migrations/20261212214052_index_message_event_recipient_owner.sql", import.meta.url), "utf8");
+const aiFunction = await readFile(new URL("../supabase/functions/ai-assistant/index.ts", import.meta.url), "utf8");
 
 test("dashboard exposes authentication and all core sections", () => {
-  for (const label of ["Connexion à votre espace", "Contacts", "Groupes", "Campagnes", "Configuration"]) {
+  for (const label of ["Connexion à votre espace", "Contacts", "Groupes", "Campagnes", "Assistant IA", "Configuration"]) {
     assert.ok(html.includes(label), `Missing UI section: ${label}`);
   }
   assert.match(app, /signInWithPassword/);
@@ -42,4 +43,13 @@ test("only the publishable Supabase key is configured in the browser", () => {
   assert.match(config, /sb_publishable_/);
   assert.doesNotMatch(config, /service_role|sb_secret_/i);
   assert.doesNotMatch(config, /META_ACCESS_TOKEN|EAA[A-Za-z0-9]{20,}/);
+});
+
+test("AI assistant is authenticated and never sends WhatsApp messages", () => {
+  assert.match(html, /data-view="assistant"/);
+  assert.match(app, /functions\.invoke\("ai-assistant"/);
+  assert.match(aiFunction, /auth\.getUser\(\)/);
+  assert.match(aiFunction, /OPENAI_API_KEY/);
+  assert.match(aiFunction, /store: false/);
+  assert.doesNotMatch(aiFunction, /graph\.facebook\.com/);
 });
