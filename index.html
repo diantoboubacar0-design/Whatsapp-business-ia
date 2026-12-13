@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Gérez vos contacts consentants et préparez vos campagnes WhatsApp Business.">
+  <title>WhatsApp Diffusion AI</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f6fa;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}
+    [hidden]{display:none!important}.shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+    aside{background:#101827;color:#e8edf5;padding:26px 18px;display:flex;flex-direction:column;gap:28px}
+    .brand{font-size:19px;font-weight:800;letter-spacing:-.5px}.brand span{color:#25c78a}
+    .nav{display:grid;gap:7px}.nav button{border:0;background:transparent;color:#bac5d5;text-align:left;padding:12px 14px;border-radius:10px}
+    .nav button.active,.nav button:hover{background:#243249;color:white}
+    .aside-note{margin-top:auto;color:#9ba9bc;font-size:12px;line-height:1.6}
+    main{padding:30px;max-width:1440px;width:100%;margin:auto}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+    h1{font-size:26px;margin:0 0 5px;letter-spacing:-.7px}.muted{color:#778398;font-size:13px}
+    .tag{background:#fff3e4;color:#a65a08;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:700}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+    .card,.panel{background:white;border:1px solid #e8ecf2;border-radius:15px;padding:19px;box-shadow:0 3px 12px #18263b08}
+    .metric{font-size:28px;font-weight:800;margin:9px 0 3px;letter-spacing:-1px}
+    .panel{margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    h2{font-size:16px;margin:0}.button{border:0;border-radius:9px;padding:10px 14px;font-weight:700}
+    .button-primary{background:#12a875;color:white}.button-primary:hover{background:#0c9164}.button-light{background:#edf1f6;color:#344258}
+    .button-small{padding:7px 10px;font-size:12px}.button:disabled{opacity:.55;cursor:wait}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+    input,textarea{border:1px solid #dce2eb;border-radius:9px;padding:10px 11px;background:white;color:#172033;min-width:0}
+    input:focus,textarea:focus{outline:2px solid #12a87533;border-color:#12a875}
+    .search{width:min(100%,270px)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+    th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0f4}th{color:#78859a;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+    td.good{color:#087b53;font-weight:700}td.warning{color:#a65a08;font-weight:700}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:grid;gap:7px;margin-bottom:13px}
+    .field label{font-size:12px;font-weight:700;color:#536176}textarea{width:100%;min-height:125px;resize:vertical}
+    .notice{background:#fff8e9;border:1px solid #f4e1b8;color:#80530c;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.55;margin-bottom:16px}
+    .empty{padding:26px;text-align:center;color:#8490a3;font-size:13px}.list-item{padding:13px 0;border-bottom:1px solid #edf0f4}
+    .list-item:last-child{border:0}.list-item p{margin:7px 0 0;color:#778398;font-size:13px;white-space:pre-wrap}.recipient-options{display:grid;gap:8px;max-height:190px;overflow:auto;border:1px solid #e8ecf2;border-radius:10px;padding:10px}.recipient-option{display:flex;align-items:center;gap:8px;font-size:13px;color:#344258}.recipient-option input{min-width:auto}
+    .list-item-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .auth-screen{min-height:100vh;display:grid;place-items:center;padding:22px}
+    .auth-card{width:min(100%,440px);background:white;border:1px solid #e8ecf2;border-radius:18px;padding:28px;box-shadow:0 12px 45px #18263b12}
+    .auth-card h1{margin-bottom:8px}.auth-card form{margin-top:22px}.auth-card .field{margin-bottom:14px}
+    .auth-card input{width:100%}.auth-card .button{width:100%;margin-top:8px}
+    .auth-switch{border:0;background:none;color:#087b53;font-weight:700;margin-top:16px;width:100%}
+    .account{display:flex;align-items:center;gap:10px}.avatar{width:35px;height:35px;border-radius:50%;background:#e7f8f1;color:#087b53;display:grid;place-items:center;font-weight:800}
+    .ai-messages{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:55vh;overflow:auto;padding:12px;background:#f7f9fb;border:1px solid #e8ecf2;border-radius:12px;margin-bottom:14px}.ai-bubble{max-width:min(92%,720px);padding:12px 14px;border-radius:13px;white-space:pre-wrap;line-height:1.55;font-size:14px}.ai-bubble.user{align-self:flex-end;background:#dff6e9;color:#145c40}.ai-bubble.assistant{align-self:flex-start;background:#fff;border:1px solid #e5eaf0;color:#263247}.ai-form{display:grid;grid-template-columns:1fr auto;gap:10px}.ai-form textarea{min-height:76px}.ai-note{font-size:12px;color:#778398;line-height:1.6}
+    .toast{position:fixed;bottom:20px;right:20px;background:#152238;color:white;padding:12px 16px;border-radius:10px;box-shadow:0 8px 30px #0002;font-size:13px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s;z-index:5;max-width:min(90vw,420px)}
+    .toast.visible{opacity:1;transform:translateY(0)}.toast[data-error="true"]{background:#9b2c25}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}aside{padding:15px;gap:12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.aside-note{display:none}main{padding:20px 14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.grid2{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{padding:14px}.metric{font-size:23px}.panel-head{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand">WhatsApp <span>Diffusion AI</span></div>
+      <h1 id="authHeading" style="margin-top:24px">Connexion à votre espace</h1>
+      <p class="muted" id="authHint">Connectez-vous avec votre adresse e-mail.</p>
+      <form id="authForm">
+        <input id="authMode" type="hidden" value="login">
+        <div class="field"><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="vous@exemple.com"></div>
+        <div class="field"><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum"></div>
+        <button id="authSubmit" class="button button-primary" type="submit">Se connecter</button>
+      </form>
+      <button id="toggleAuthMode" class="auth-switch" type="button">Créer un compte</button>
+      <p class="muted" style="line-height:1.6;margin-top:22px">Un e-mail de confirmation peut être demandé lors de l'inscription. Les contacts et campagnes sont privés à votre compte.</p>
+    </div>
+  </section>
+
+  <div id="appShell" class="shell" hidden>
+    <aside>
+      <div class="brand">WhatsApp <span>Diffusion AI</span></div>
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="active" data-view="overview">Vue d'ensemble</button>
+        <button data-view="contacts">Contacts</button>
+        <button data-view="groups">Groupes</button>
+        <button data-view="campaigns">Campagnes</button>
+        <button data-view="assistant">Assistant IA</button>
+        <button data-view="settings">Configuration</button>
+      </nav>
+      <div class="aside-note">Les campagnes sont enregistrées comme brouillons. Aucun envoi réel n'est activé dans cette version.</div>
+    </aside>
+    <main>
+      <header class="top">
+        <div><h1 id="pageTitle">Vue d'ensemble</h1><div class="muted">Gérez vos contacts et préparez vos campagnes WhatsApp.</div></div>
+        <div class="account"><span class="avatar" id="accountInitial">U</span><div><strong id="accountEmail"></strong><div class="muted">Espace privé</div></div><button id="signOut" class="button button-light button-small">Déconnexion</button></div>
+      </header>
+
+      <section data-view-panel="overview">
+        <div class="notice"><strong>Mode sécurisé :</strong> cette version enregistre vos données dans votre base privée. Elle ne transmet aucun message WhatsApp. N'ajoutez que des contacts ayant accepté vos communications.</div>
+        <div class="cards">
+          <div class="card"><div class="muted">Contacts</div><div class="metric" id="metricContacts">0</div><div class="muted">Enregistrés dans votre espace</div></div>
+          <div class="card"><div class="muted">Consentements</div><div class="metric" id="metricOptin">0</div><div class="muted">Éligibles aux campagnes futures</div></div>
+          <div class="card"><div class="muted">Campagnes</div><div class="metric" id="metricCampaigns">0</div><div class="muted">Brouillons sauvegardés</div></div>
+          <div class="card"><div class="muted">Messages envoyés</div><div class="metric" id="metricSent">0</div><div class="muted">Envoi non activé</div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><h2>Dernières campagnes</h2><button class="button button-light button-small" data-go="campaigns">Voir les campagnes</button></div><div id="recentCampaigns" class="empty">Aucune campagne préparée.</div></div>
+        <div class="panel"><div class="panel-head"><h2>Démarrage rapide</h2></div><div class="toolbar"><button class="button button-primary" data-go="contacts">Ajouter des contacts</button><button class="button button-light" data-go="campaigns">Préparer une campagne</button></div></div>
+      </section>
+
+      <section data-view-panel="contacts" hidden>
+        <div class="notice">Les numéros doivent être au format international (+226…). Le consentement doit être explicite et vérifiable. Les numéros désinscrits sont exclus des campagnes futures.</div>
+        <div class="panel">
+          <div class="panel-head"><h2>Ajouter un contact</h2><span class="muted" id="contactCount">0</span></div>
+          <form id="contactForm" class="toolbar">
+            <input id="contactName" placeholder="Nom du contact" required>
+            <input id="contactPhone" placeholder="Téléphone international (+226…)" required>
+            <label class="muted"><input id="contactConsent" type="checkbox" style="min-width:auto"> Consentement confirmé</label>
+            <button class="button button-primary" type="submit">Ajouter</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Liste des contacts</h2><div class="toolbar"><input class="search" id="contactSearch" placeholder="Rechercher…"><label class="button button-light button-small" for="csvFile">Importer CSV</label><input id="csvFile" type="file" accept=".csv,text/csv" hidden><button id="exportCsv" class="button button-light button-small">Exporter CSV</button></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Consentement</th><th>Action</th></tr></thead><tbody id="contactsBody"></tbody></table></div>
+          <div id="contactsEmpty" class="empty">Aucun contact. Ajoutez un contact ou importez un CSV.</div>
+        </div>
+      </section>
+
+      <section data-view-panel="groups" hidden>
+        <div class="panel"><div class="panel-head"><h2>Créer un groupe</h2><span class="muted" id="groupCount">0</span></div>
+          <form id="groupForm" class="toolbar"><input id="groupName" placeholder="Nom du groupe" required maxlength="100"><input id="groupDescription" placeholder="Description (facultative)"><button class="button button-primary" type="submit">Créer le groupe</button></form>
+        </div>
+        <div class="panel"><h2 style="margin-bottom:16px">Ajouter un contact à un groupe</h2>
+          <form id="groupMemberForm" class="toolbar">
+            <select id="groupMemberGroup" required aria-label="Groupe"></select>
+            <select id="groupMemberContact" required aria-label="Contact"></select>
+            <button id="groupMemberSubmit" class="button button-primary" type="submit">Ajouter au groupe</button>
+          </form>
+        </div>
+        <div class="panel"><h2>Vos groupes</h2><div id="groupList"></div><div id="groupsEmpty" class="empty">Aucun groupe créé.</div></div>
+      </section>
+
+      <section data-view-panel="campaigns" hidden>
+        <div class="notice">Les campagnes sont sauvegardées en brouillon uniquement. Aucun bouton d'envoi n'est disponible. L'activation future exigera l'API officielle Meta, ses validations et une confirmation séparée.</div>
+        <div class="grid2">
+          <div class="panel"><h2 style="margin-bottom:16px">Préparer une campagne</h2>
+            <form id="campaignForm">
+              <div class="field"><label for="campaignName">Nom de la campagne</label><input id="campaignName" required maxlength="160" placeholder="Ex. Offre spéciale"></div>
+              <div class="field"><label for="campaignMessage">Message à prévisualiser</label><textarea id="campaignMessage" required placeholder="Écrivez votre message…"></textarea></div>
+              <div class="field"><label>Choisir les destinataires</label><div id="recipientChoices" class="recipient-options"></div><div class="muted"><span id="recipientEligibleCount">0</span> contact(s) disponibles avec consentement.</div></div>
+              <button class="button button-primary" type="submit" style="margin-top:14px">Enregistrer le brouillon</button>
+            </form>
+          </div>
+          <div class="panel"><h2 style="margin-bottom:16px">Aperçu du message</h2><div style="background:#eaf7ef;border-radius:13px;padding:16px;min-height:145px"><div class="muted" style="margin-bottom:10px">Aperçu WhatsApp</div><div id="messagePreview" style="white-space:pre-wrap;line-height:1.5">Votre message apparaîtra ici.</div></div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><h2>Historique des brouillons</h2><span class="muted" id="campaignCount">0</span></div><div id="campaignList"></div><div id="campaignsEmpty" class="empty">Aucun brouillon enregistré.</div></div>
+      </section>
+
+      <section data-view-panel="assistant" hidden>
+        <div class="notice"><strong>Assistant IA :</strong> il sera activé après ajout de la clé API OpenAI dans les secrets Supabase. Il aide à préparer tes messages. Il ne peut pas envoyer de messages WhatsApp ni consulter tes contacts ou tes conversations. La clé API reste côté serveur.</div>
+        <div class="panel">
+          <div class="panel-head"><h2>Parler à ton assistant IA</h2><button id="aiClear" class="button button-light button-small" type="button">Nouvelle conversation</button></div>
+          <div id="aiMessages" class="ai-messages" aria-live="polite"></div>
+          <form id="aiForm" class="ai-form">
+            <textarea id="aiPrompt" maxlength="4000" required placeholder="Ex. Rédige un message professionnel pour annoncer une promotion…"></textarea>
+            <button id="aiSend" class="button button-primary" type="submit">Envoyer</button>
+          </form>
+          <p class="ai-note">Les échanges sont conservés uniquement dans cette session de page. Les demandes sont envoyées au service API OpenAI avec le stockage de réponse désactivé. N’écris pas de données sensibles.</p>
+        </div>
+      </section>
+
+      <section data-view-panel="settings" hidden>
+        <div class="panel"><div class="panel-head"><h2>Connexion Meta</h2><span class="tag">Non connectée</span></div><p class="muted" style="line-height:1.7">La connexion à WhatsApp Business Platform Cloud API sera configurée côté serveur. Aucun jeton Meta n'est demandé dans cette page. Il faudra un compte Meta Business, un numéro WhatsApp Business Platform et les identifiants officiels correspondants.</p></div>
+        <div class="panel"><h2>Stockage et confidentialité</h2><p class="muted" style="line-height:1.7">Les contacts, groupes et campagnes sont enregistrés dans Supabase. Les règles de sécurité isolent les données de chaque compte. Les secrets Meta ne sont jamais placés dans le navigateur.</p></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

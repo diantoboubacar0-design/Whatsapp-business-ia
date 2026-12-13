@@ -2,21 +2,28 @@
 
 Tableau de bord web indépendant pour gérer des contacts ayant donné leur accord et préparer des campagnes via la WhatsApp Business Platform officielle de Meta.
 
-## Principes
-- Aucun envoi via automatisation WhatsApp Web.
-- Aucun message marketing sans consentement enregistré.
-- Gestion des désinscriptions et prévention des doublons.
-- Les identifiants et jetons Meta restent côté serveur, jamais dans le navigateur ni dans Git.
-- Les modèles Meta approuvés et les fenêtres de conversation sont respectés.
-- Aucun envoi réel n'est activé tant que la configuration Meta et les tests ne sont pas validés.
+## Fonctionnalités disponibles
+- Inscription et connexion par e-mail et mot de passe.
+- Stockage en ligne privé des contacts et campagnes avec Supabase.
+- Ajout manuel, import CSV, export CSV et recherche des contacts.
+- Enregistrement des consentements et désinscription avec liste d'exclusion.
+- Création de groupes et ajout de contacts aux groupes.
+- Création de campagnes en brouillon et aperçu du message.
+- Interface responsive en français.
 
-## Fonctionnalités prévues
-1. Tableau de bord des campagnes.
-2. Import CSV et ajout manuel des contacts.
-3. Sélection individuelle et segmentation des contacts.
-4. Création de campagnes texte et médias.
-5. Programmation, historique et statuts d'envoi.
-6. Gestion des consentements et désinscriptions.
+## Sécurité
+- Chaque compte ne voit que ses propres données (RLS).
+- La clé publishable Supabase est utilisée dans le navigateur; aucune clé service_role n'est exposée.
+- Les consentements sont enregistrés et les désinscriptions sont exclues.
+- Aucun jeton Meta n'est demandé dans le navigateur ou stocké dans Git.
+- Aucun envoi WhatsApp réel n'est possible dans cette version.
+- Pas d'automatisation WhatsApp Web, de scraping ni de contournement des règles Meta.
 
-## État du projet
-Initialisation du dépôt. La première version sera un tableau de bord de démonstration, sans envoi réel. La connexion à Meta sera ajoutée côté serveur après configuration des identifiants officiels.
+## Projet Supabase
+Voir [docs/SUPABASE_BACKEND.md](docs/SUPABASE_BACKEND.md) et les migrations dans `supabase/migrations`.
+
+## Démarrage
+Le tableau de bord est statique. Ouvrir `index.html` via un serveur HTTP local ou un hébergement statique HTTPS. Les navigateurs doivent autoriser le chargement du module Supabase depuis jsDelivr.
+
+## Prochaine phase
+L'intégration Meta Cloud API, les webhooks et le worker d'envoi nécessitent un backend serveur et une configuration Meta Business vérifiée. L'envoi réel restera désactivé jusqu'à validation explicite.
